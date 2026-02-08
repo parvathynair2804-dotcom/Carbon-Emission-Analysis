@@ -13,13 +13,15 @@ LIMIT 1;
 
 
 -- 2. Trend of CO2 emissions across industries (last decade)
-SELECT Year,
-       Industry_Type,
-       SUM(Co2_Emissions_MetricTons) AS total_emissions
+SELECT 
+    Industry_Type,
+    Year,
+    SUM(Co2_Emissions_MetricTons) AS Total_CO2_Emissions
 FROM carbonemission
-WHERE Year >= (SELECT MAX(Year) - 9 FROM carbonemission)
-GROUP BY Year, Industry_Type
-ORDER BY Year, total_emissions DESC;
+WHERE Year BETWEEN 2013 AND 2022
+GROUP BY Industry_Type, Year
+ORDER BY Industry_Type, Year;
+
 
 
 -- 3. Industry showing decline in emissions over time
