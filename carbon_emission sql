@@ -1,0 +1,59 @@
+-- =========================================
+-- Carbon Emission Analysis using SQL
+-- =========================================
+
+-- 1. Industry with highest CO2 emissions in the most recent year
+SELECT Industry_Type,
+       SUM(Co2_Emissions_MetricTons) AS total_co2
+FROM carbonemission
+WHERE Year = (SELECT MAX(Year) FROM carbonemission)
+GROUP BY Industry_Type
+ORDER BY total_co2 DESC
+LIMIT 1;
+
+
+-- 2. Trend of CO2 emissions across industries (last decade)
+SELECT Year,
+       Industry_Type,
+       SUM(Co2_Emissions_MetricTons) AS total_emissions
+FROM carbonemission
+WHERE Year >= (SELECT MAX(Year) - 9 FROM carbonemission)
+GROUP BY Year, Industry_Type
+ORDER BY Year, total_emissions DESC;
+
+
+-- 3. Industry showing decline in emissions over time
+SELECT Industry_Type
+FROM carbonemission
+GROUP BY Industry_Type
+HAVING 
+    SUM(CASE WHEN Year = (SELECT MIN(Year) FROM carbonemission)
+             THEN Co2_Emissions_MetricTons ELSE 0 END)
+  >
+    SUM(CASE WHEN Year = (SELECT MAX(Year) FROM carbonemission)
+             THEN Co2_Emissions_MetricTons ELSE 0 END);
+
+
+-- 4. Emission share across regions
+SELECT Region,
+       SUM(Co2_Emissions_MetricTons) AS total_emissions
+FROM carbonemission
+GROUP BY Region
+ORDER BY total_emissions DESC;
+
+
+-- 5. Top 3 emitting industries and their year-wise emission pattern
+SELECT c.Industry_Type,
+       c.Year,
+       SUM(c.Co2_Emissions_MetricTons) AS yearly_emissions
+FROM carbonemission c
+JOIN (
+    SELECT Industry_Type
+    FROM carbonemission
+    GROUP BY Industry_Type
+    ORDER BY SUM(Co2_Emissions_MetricTons) DESC
+    LIMIT 3
+) AS top3
+ON c.Industry_Type = top3.Industry_Type
+GROUP BY c.Industry_Type, c.Year
+ORDER BY c.Industry_Type, c.Year;
